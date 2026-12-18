@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gadget Compare</title>
+  <style>
+    :root { --blue:#2874f0; --yellow:#ffe500; --orange:#fb641b; --green:#388e3c; --bg:#f1f3f6; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; }
+    html { scroll-behavior:smooth; }
+    body { background:linear-gradient(180deg,#eef2ff 0%,#fdf2f8 40%,#f1f5f9 100%) fixed; color:#212121; }
+    a { text-decoration:none; color:inherit; }
+
+    /* offer ticker */
+    .tick { background:linear-gradient(90deg,#7b1fa2,#2874f0,#7b1fa2); color:#fff; overflow:hidden; white-space:nowrap; padding:8px 0; font-weight:600; font-size:.9rem; }
+    .tick div { display:inline-block; padding-left:100%; animation:marq 30s linear infinite; }
+    @keyframes marq { to { transform:translateX(-100%); } }
+
+    /* header */
+    .top { background:linear-gradient(120deg,#2874f0,#6d28d9,#db2777); background-size:200% 200%; animation:hbg 10s ease infinite; display:flex; align-items:center; gap:20px; padding:12px 4%; position:sticky; top:0; z-index:30; box-shadow:0 4px 16px rgba(0,0,0,.25); }
+    @keyframes hbg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    .ib { background:none; border:none; color:#fff; font-size:1.6rem; cursor:pointer; padding:4px 8px; }
+    .brand { background:var(--yellow); color:var(--blue); font-weight:800; font-style:italic; font-size:1.2rem; padding:12px 26px; border-radius:16px; white-space:nowrap; box-shadow:0 6px 14px rgba(255,229,0,.45); }
+    .brand small { font-size:.8rem; margin-left:6px; }
+    .sbar { flex:1; display:flex; align-items:center; gap:12px; border-radius:14px; padding:0 18px; height:52px; background:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.35); }
+    .sbar input { flex:1; border:none; outline:none; font-size:1.05rem; height:100%; margin:0; padding:0; width:auto; background:none; }
+    .tnav { display:flex; align-items:center; gap:26px; font-weight:700; font-size:1.02rem; white-space:nowrap; color:#fff; }
+    .dd { position:relative; padding:12px 0; cursor:pointer; }
+    .menu { display:none; position:absolute; right:0; top:100%; background:#fff; color:#212121; min-width:200px; border-radius:10px; box-shadow:0 8px 28px rgba(0,0,0,.25); padding:8px 0; z-index:50; }
+    .dd:hover .menu { display:block; }
+    .menu a, .menu button { display:block; width:100%; text-align:left; padding:11px 18px; background:none; border:none; font-size:.95rem; font-weight:600; cursor:pointer; }
+    .menu a:hover, .menu button:hover { background:#f1f6ff; color:var(--blue); }
+
+    /* store tabs */
+    .tabs { display:flex; gap:16px; padding:18px 4% 8px; overflow-x:auto; }
+    .tab { display:flex; align-items:center; gap:10px; white-space:nowrap; padding:14px 26px; border-radius:30px; font-weight:800; color:#fff; box-shadow:0 6px 14px rgba(0,0,0,.18); transition:.25s; opacity:.9; }
+    .tab:hover { transform:translateY(-3px); opacity:1; }
+    .tab.on { outline:4px solid rgba(255,255,255,.9); box-shadow:0 8px 20px rgba(0,0,0,.3); opacity:1; }
+    .t0 { background:linear-gradient(135deg,#2874f0,#6d28d9); }
+    .t1 { background:linear-gradient(135deg,#f97316,#ea580c); }
+    .t2 { background:linear-gradient(135deg,#14b8a6,#0f766e); }
+    .t3 { background:linear-gradient(135deg,#ec4899,#be185d); }
+    .t4 { background:linear-gradient(135deg,#a855f7,#6d28d9); }
+
+    .locrow { padding:14px 4% 10px; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .locrow a { color:var(--blue); font-weight:700; margin-left:8px; }
+    .coin { background:#fff4e0; border-radius:12px; padding:8px 14px; font-weight:700; }
+    .sbar2 { display:none; }
+    .msg { background:#e8f5e9; color:var(--green); padding:10px 4%; text-align:center; font-weight:600; }
+
+    /* location popup */
+    .lmodal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:90; align-items:center; justify-content:center; }
+    .lmodal.on { display:flex; }
+    .lbox { background:#fff; width:92%; max-width:400px; border-radius:16px; padding:24px; }
+    .lbox h3 { margin-bottom:14px; }
+
+    /* drawer */
+    .ov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:60; }
+    .ov.on { display:block; }
+    .drawer { position:fixed; top:0; bottom:0; left:-300px; width:280px; background:#fff; z-index:70; transition:left .25s; overflow-y:auto; box-shadow:4px 0 20px rgba(0,0,0,.3); }
+    .drawer.on { left:0; }
+    .drawer .dh { background:linear-gradient(135deg,#2874f0,#db2777); color:#fff; padding:34px 18px; font-weight:800; font-size:1.1rem; }
+    .drawer a, .drawer button { display:block; width:100%; text-align:left; padding:15px 20px; background:none; border:none; border-bottom:1px solid #f0f0f0; font-size:1rem; font-weight:600; cursor:pointer; }
+    .drawer a:hover, .drawer button:hover { background:#f1f6ff; color:var(--blue); }
+
+    /* cards */
+    .grid { display:grid; gap:20px; padding:18px 4%; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); }
+    .card { background:#fff; padding:16px; border-radius:18px; text-align:center; position:relative; box-shadow:0 3px 12px rgba(0,0,0,.1); transition:.25s; border:1px solid #f0f0f5; }
+    .card:hover { transform:translateY(-6px); box-shadow:0 14px 30px rgba(109,40,217,.25); }
+    .card .bl { position:absolute; top:10px; left:10px; height:22px; border-radius:5px; z-index:2; }
+    .card .off { position:absolute; top:10px; right:10px; background:linear-gradient(90deg,#fb641b,#f59e0b); color:#fff; font-size:.72rem; font-weight:800; padding:4px 9px; border-radius:12px; z-index:2; }
+    .pic { height:150px; display:flex; align-items:center; justify-content:center; font-size:4.5rem; background:linear-gradient(135deg,#e3f2fd,#f3e5f5); border-radius:12px; margin-bottom:12px; overflow:hidden; }
+    .pic.big { height:300px; font-size:9rem; }
+    .pic img { max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; transition:.3s; }
+    .card:hover .pic img { transform:scale(1.08); }
+    .card h3 { font-size:1rem; margin-bottom:4px; }
+    .specs { font-size:.8rem; color:#777; margin-bottom:8px; }
+    .badge { display:inline-block; background:var(--green); color:white; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; }
+    .price { font-size:1.25rem; font-weight:800; margin-top:8px; color:#c2185b; }
+    .compare { font-size:.8rem; color:var(--green); font-weight:700; margin-top:4px; }
+
+    .box { background:#fff; max-width:900px; margin:18px auto; padding:22px; border-radius:16px; box-shadow:0 3px 14px rgba(0,0,0,.1); }
+    .detail { display:flex; gap:26px; flex-wrap:wrap; }
+    .detail .left { flex:1; min-width:260px; }
+    .detail .right { flex:1.3; min-width:300px; }
+    .shop { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border:1px solid #e0e0e0; border-radius:10px; margin-bottom:10px; }
+    .shop.best { border:2px solid var(--green); background:#f1f8e9; }
+    .tag { background:var(--green); color:white; font-size:.7rem; padding:2px 6px; border-radius:6px; margin-left:6px; }
+    .extra { font-size:.8rem; color:#c62828; }
+    .btn { display:inline-block; padding:11px 22px; border:none; border-radius:8px; cursor:pointer; background:linear-gradient(90deg,#fb641b,#f59e0b); color:white; font-size:.95rem; font-weight:800; box-shadow:0 5px 12px rgba(251,100,27,.35); transition:.2s; }
+    .btn:hover { transform:translateY(-2px); }
+    .btn.blue { background:linear-gradient(90deg,#2874f0,#6d28d9); box-shadow:0 5px 12px rgba(40,116,240,.35); }
+    .btn.red { background:#c62828; box-shadow:none; }
+    .btn.sm { padding:7px 14px; font-size:.85rem; }
+    .total { font-size:1.4rem; font-weight:700; text-align:right; margin:16px 0; }
+    input, select, textarea { width:100%; padding:11px; margin-bottom:10px; border:1px solid #ccc; border-radius:8px; font-size:1rem; }
+    .chip { display:inline-block; padding:8px 16px; margin:0 8px 8px 0; border:2px solid #ddd; border-radius:20px; cursor:pointer; font-weight:600; background:#fff; }
+    .chip.on { border-color:#2874f0; background:#e3f2fd; color:#2874f0; }
+    .gal { display:flex; gap:12px; }
+    .gal .ths { display:flex; flex-direction:column; gap:10px; }
+    .gal .ths img { width:64px; height:64px; object-fit:contain; border:2px solid #ddd; border-radius:8px; cursor:pointer; background:#fff; }
+    .gal .ths img.on { border-color:#2874f0; }
+    .zoom { flex:1; height:340px; overflow:hidden; border-radius:14px; background:linear-gradient(135deg,#e3f2fd,#f3e5f5); display:flex; align-items:center; justify-content:center; }
+    .zoom img { max-width:100%; max-height:100%; transition:transform .15s; }
+    .zoom:hover img { transform:scale(1.8); }
+    .spt { width:100%; border-collapse:collapse; margin-top:8px; }
+    .spt td { padding:9px 12px; border-bottom:1px solid #eee; }
+    .spt td:first-child { color:#777; width:35%; }
+    .faq { border:1px solid #e5e5e5; border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+    .faq summary { cursor:pointer; font-weight:700; }
+    .faq p { margin-top:8px; color:#555; }
+    .error { color:#c62828; margin-bottom:10px; }
+    .link { color:var(--blue); font-weight:600; }
+    pre.summary { background:#f5f5f5; padding:12px; border-radius:8px; text-align:left; white-space:pre-wrap; margin:14px 0; }
+
+    /* footer */
+    .foot { background:linear-gradient(135deg,#1e1b4b,#4c1d95); color:#e9d5ff; margin-top:40px; padding:34px 4% 90px; }
+    .fgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:24px; max-width:1100px; margin:0 auto; }
+    .foot h4 { color:#fff; margin-bottom:10px; }
+    .foot a { display:block; padding:4px 0; opacity:.9; }
+    .foot a:hover { color:#ffe500; }
+    .fcopy { text-align:center; margin-top:24px; font-size:.85rem; opacity:.8; }
+
+    #totop { position:fixed; right:18px; bottom:76px; width:46px; height:46px; border-radius:50%; border:none; background:linear-gradient(135deg,#fb641b,#f59e0b); color:#fff; font-size:1.3rem; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.3); display:none; z-index:35; }
+
+    .bnav { display:none; }
+    @media (max-width:900px) {
+      .top .sbar, .top .tnav { display:none; }
+      .top { padding:10px 4%; }
+      .brand { padding:10px 20px; font-size:1.05rem; }
+      .sbar2 { display:flex; align-items:center; gap:10px; margin:6px 4% 12px; background:#fff; border-radius:14px; padding:0 16px; height:50px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+      .sbar2 input { flex:1; border:none; outline:none; background:none; margin:0; padding:0; width:auto; font-size:1rem; }
+      .sbar2 b { white-space:nowrap; font-size:.95rem; }
+      .tab { padding:12px 20px; }
+    }
+    @media (max-width:700px) {
+      .bnav { display:flex; position:fixed; bottom:0; left:0; right:0; background:#fff; box-shadow:0 -2px 10px rgba(0,0,0,.18); z-index:40; }
+      .bnav a { flex:1; text-align:center; padding:8px 0; font-size:.75rem; font-weight:600; }
+      .bnav a span { display:block; font-size:1.3rem; }
+      body { padding-bottom:62px; }
+      .gal { flex-direction:column-reverse; }
+      .gal .ths { flex-direction:row; }
+    }
+  </style>
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <div class="tick"><div>🔥 Best price in 4 stores &nbsp;•&nbsp; 📱 Compare every variant &nbsp;•&nbsp; 🚚 Free delivery &nbsp;•&nbsp; 💳 Pay with GPay, PhonePe and Paytm &nbsp;•&nbsp; ⭐ Top rated gadgets &nbsp;•&nbsp; 📦 Track your orders &nbsp;•&nbsp; 🔥 Best price in 4 stores &nbsp;•&nbsp; 📱 Compare every variant</div></div>
+
+  <div class="ov" id="ov" onclick="drawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="dh">👤 Hello, {{ user.username|title }}</div>
+    <a href="{% url 'home' %}">🏠 Home</a>
+    <a href="{% url 'home' %}?cat=Mobiles">📱 Mobiles</a>
+    <a href="{% url 'home' %}?cat=Laptops">💻 Laptops</a>
+    <a href="{% url 'home' %}?cat=TVs">📺 TVs</a>
+    <a href="{% url 'home' %}?cat=Earphones">🎧 Earphones</a>
+    <a href="{% url 'home' %}?cat=Smartwatches">⌚ Smartwatches</a>
+    <a href="{% url 'orders' %}">📦 My Orders</a>
+    <a href="{% url 'cart' %}">🛒 My Cart</a>
+    <a href="{% url 'help' %}">❓ Help Center</a>
+    {% if user.is_staff %}<a href="/admin/">⚙️ Admin Panel</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">🚪 Logout</button></form>
+  </aside>
+
+  <header class="top">
+    <button class="ib" onclick="drawer(true)" aria-label="Menu">☰</button>
+    {% if request.path != '/' %}<button class="ib" onclick="history.back()" aria-label="Back">←</button>{% endif %}
+    <a href="{% url 'home' %}" class="brand">⚡ Gadget Compare <small>▾</small></a>
+    <form method="get" action="{% url 'home' %}" class="sbar">
+      <span>🔍</span>
+      <input type="text" name="q" placeholder="Search for Products, Brands and More">
+    </form>
+    <nav class="tnav">
+      <div class="dd">
+        <span>👤 {{ user.username|title }} ▾</span>
+        <div class="menu">
+          <a href="{% url 'orders' %}">📦 My Orders</a>
+          <a href="{% url 'help' %}">❓ Help Center</a>
+          {% if user.is_staff %}<a href="/admin/">⚙️ Admin Panel</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">🚪 Logout</button></form>
+        </div>
+      </div>
+      <div class="dd">
+        <span>More ▾</span>
+        <div class="menu">
+          <a href="{% url 'home' %}?cat=Mobiles">📱 Mobiles</a>
+          <a href="{% url 'home' %}?cat=Laptops">💻 Laptops</a>
+          <a href="{% url 'home' %}?cat=TVs">📺 TVs</a>
+          <a href="{% url 'help' %}">❓ Help Center</a>
+        </div>
+      </div>
+      <a href="{% url 'cart' %}">🛒 Cart</a>
+    </nav>
+  </header>
+
+  <div class="tabs">
+    <a href="{% url 'home' %}" class="tab t0 {% if not request.GET.shop %}on{% endif %}">⚡ All Stores</a>
+    <a href="{% url 'home' %}?shop=Poorvika" class="tab t1 {% if request.GET.shop == 'Poorvika' %}on{% endif %}">🏬 Poorvika</a>
+    <a href="{% url 'home' %}?shop=Croma" class="tab t2 {% if request.GET.shop == 'Croma' %}on{% endif %}">🏬 Croma</a>
+    <a href="{% url 'home' %}?shop=Chennai Mobiles" class="tab t3 {% if request.GET.shop == 'Chennai Mobiles' %}on{% endif %}">🏬 Chennai Mobiles</a>
+    <a href="{% url 'home' %}?shop=iMobiles" class="tab t4 {% if request.GET.shop == 'iMobiles' %}on{% endif %}">🏬 iMobiles</a>
+  </div>
+
+  <div class="locrow">
+    <div>📍 <b>{% if request.session.loc %}Deliver to {{ request.session.loc }}{% else %}Location not set{% endif %}</b>
+      <a href="#" onclick="document.getElementById('lm').classList.add('on');return false;">{% if request.session.loc %}Change{% else %}Select delivery location ›{% endif %}</a>
+      · 🚚 Delivery by <b>{{ eta }}</b>
+    </div>
+    <div class="coin">🪙 0</div>
+  </div>
+
+  <div class="lmodal" id="lm" onclick="if(event.target===this)this.classList.remove('on')">
+    <form class="lbox" method="post" action="{% url 'set_location' %}">
+      {% csrf_token %}
+      <h3>📍 Select delivery location</h3>
+      <input type="text" name="area" placeholder="Area or city, e.g. Coimbatore">
+      <input type="text" name="pincode" placeholder="6-digit pincode" maxlength="6" inputmode="numeric" required>
+      <button type="submit" class="btn" style="width:100%">SAVE LOCATION</button>
+    </form>
+  </div>
+
+  <form method="get" action="{% url 'home' %}" class="sbar2">
+    <span>🔍</span>
+    <input type="text" name="q" placeholder="Search for Products, Brands and More">
+    <b>{{ user.username|title }} ▾</b>
+    <a href="{% url 'cart' %}"><b>🛒 Cart</b></a>
+  </form>
+  {% endif %}
+
+  {% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}
+
+  {% block content %}{% endblock %}
+
+  {% if user.is_authenticated %}
+  <footer class="foot">
+    <div class="fgrid">
+      <div>
+        <h4>⚡ Gadget Compare</h4>
+        <p>Compare gadget prices across 4 stores and buy from the cheapest one.</p>
+      </div>
+      <div>
+        <h4>Stores</h4>
+        <a href="{% url 'home' %}?shop=Poorvika">Poorvika</a>
+        <a href="{% url 'home' %}?shop=Croma">Croma</a>
+        <a href="{% url 'home' %}?shop=Chennai Mobiles">Chennai Mobiles</a>
+        <a href="{% url 'home' %}?shop=iMobiles">iMobiles</a>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <a href="{% url 'home' %}?cat=Mobiles">Mobiles</a>
+        <a href="{% url 'home' %}?cat=Laptops">Laptops</a>
+        <a href="{% url 'home' %}?cat=TVs">TVs</a>
+        <a href="{% url 'home' %}?cat=Earphones">Earphones</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="{% url 'orders' %}">My Orders</a>
+        <a href="{% url 'cart' %}">My Cart</a>
+        <a href="{% url 'help' %}">Help Center</a>
+      </div>
+    </div>
+    <p class="fcopy">© Gadget Compare · College project · Prices shown are demo prices</p>
+  </footer>
+
+  <button id="totop" onclick="window.scrollTo({top:0})" aria-label="Top">⬆</button>
+
+  <nav class="bnav">
+    <a href="{% url 'home' %}"><span>🏠</span>Home</a>
+    <a href="{% url 'orders' %}"><span>📦</span>Orders</a>
+    <a href="{% url 'cart' %}"><span>🛒</span>Cart</a>
+    <a href="{% url 'help' %}"><span>❓</span>Help</a>
+  </nav>
+  <script>
+  function drawer(on) {
+    document.getElementById('drawer').classList.toggle('on', on);
+    document.getElementById('ov').classList.toggle('on', on);
+  }
+  window.addEventListener('scroll', function () {
+    document.getElementById('totop').style.display = window.scrollY > 400 ? 'block' : 'none';
+  });
+  </script>
+  {% endif %}
+</body>
+</html>

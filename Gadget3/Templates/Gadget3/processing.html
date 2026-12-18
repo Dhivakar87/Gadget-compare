@@ -1,0 +1,18 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<style>
+  .proc { max-width:420px; margin:60px auto; text-align:center; background:white; padding:40px 24px; border-radius:6px; }
+  .spinner { width:60px; height:60px; border:6px solid #e3f2fd; border-top-color:#2874f0; border-radius:50%; margin:0 auto 22px; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+
+<div class="proc">
+  <div class="spinner"></div>
+  <h2>Processing payment...</h2>
+  <p class="specs" style="margin-top:10px">Approve the request of ₹{{ order.total }} from {{ order.upi_id }}.<br>Please do not press back or refresh.</p>
+</div>
+
+<script>
+  setTimeout(function () { window.location.href = "?done=1"; }, 4000);
+</script>
+{% endblock %}

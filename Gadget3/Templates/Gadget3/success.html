@@ -1,0 +1,14 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<div class="box" style="text-align:center">
+  <h2 style="color:var(--green)">✅ Order Placed Successfully!</h2>
+  <p style="margin-top:10px">Thank you {{ order.full_name }}. Your order number is <b>ORD{{ order.id }}</b>.</p>
+  <p>Total: ₹{{ order.total }} | Payment: {{ order.get_payment_method_display }} | Status: <b>{{ order.get_payment_status_display }}</b></p>
+  {% if order.transaction_id %}<p>Transaction ID: <b>{{ order.transaction_id }}</b></p>{% endif %}
+  <p>Delivering to: {{ order.address }}</p>
+  <p>Expected delivery: <b>{{ order.expected_delivery|date:"D, d M Y" }}</b></p>
+  <pre class="summary">{{ order.items_summary }}</pre>
+  <a href="{% url 'home' %}" class="btn blue">Continue Shopping</a>
+  <a href="{% url 'orders' %}" class="btn">My Orders</a>
+</div>
+{% endblock %}

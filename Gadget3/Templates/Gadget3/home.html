@@ -1,0 +1,242 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<style>
+/* hero slider */
+.hero{position:relative;margin:14px 4% 0;border-radius:22px;overflow:hidden;aspect-ratio:3/1;background:#222;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hs{position:absolute;inset:0;opacity:0;transition:opacity .7s}
+.hs.on{opacity:1}
+.hs img{width:100%;height:100%;object-fit:cover}
+.hdots{position:absolute;bottom:12px;left:0;right:0;text-align:center;z-index:3}
+.hdots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.5);margin:0 4px;cursor:pointer}
+.hdots i.on{width:26px;border-radius:6px;background:#fff}
+
+/* category circles */
+.catbar{display:flex;gap:10px;padding:20px 4% 6px;overflow-x:auto}
+.ci{min-width:100px;text-align:center;font-weight:700;font-size:.95rem;transition:.25s}
+.ci .ico{width:78px;height:78px;margin:0 auto 8px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#dbeafe,#fce7f3);box-shadow:0 6px 14px rgba(0,0,0,.15);border:3px solid #fff}
+.ci .ico img{width:100%;height:100%}
+.ci:hover{transform:translateY(-5px)}
+.ci.on .ico{border-color:#2874f0;box-shadow:0 0 0 4px #bfdbfe}
+.ci.on{color:#2874f0}
+
+/* shop by store */
+.sh{margin:22px 4% 0}
+.sh h2,.fs h2{font-size:1.3rem;margin-bottom:12px}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.sti{border-radius:20px;padding:22px 20px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.2);position:relative;overflow:hidden;transition:.25s}
+.sti:hover{transform:translateY(-6px) scale(1.02)}
+.sti::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.18)}
+.sti b{font-size:1.3rem;display:block}
+.sti span{display:block;margin-top:6px;opacity:.95;font-size:.9rem}
+.sti em{display:inline-block;margin-top:14px;background:rgba(255,255,255,.25);padding:6px 14px;border-radius:20px;font-style:normal;font-weight:700;font-size:.85rem}
+
+/* flash sale */
+.fs{margin:24px 4% 0;background:linear-gradient(120deg,#be123c,#7c3aed);color:#fff;border-radius:20px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;box-shadow:0 10px 26px rgba(124,58,237,.35)}
+.fs h2{margin:0}
+.fs p{opacity:.92;margin-top:4px}
+.cd{display:flex;gap:10px}
+.cd div{background:rgba(255,255,255,.2);border-radius:12px;padding:8px 14px;text-align:center;min-width:64px}
+.cd b{display:block;font-size:1.5rem}
+.cd small{font-size:.7rem;opacity:.9}
+
+/* purple promo cards */
+.promo-wrap{position:relative;margin:24px 4% 0}
+.promo{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.promo::-webkit-scrollbar{display:none}
+.pcard{flex:0 0 calc(50% - 11px);min-width:340px;scroll-snap-align:start;color:#fff;border-radius:22px;height:290px;display:flex;overflow:hidden;box-shadow:0 10px 26px rgba(91,15,95,.35);
+  background:#5b0f5f;background-image:radial-gradient(circle at 10% 92%,rgba(255,214,120,.22) 0 46px,transparent 47px),radial-gradient(circle at 34% 8%,rgba(255,214,120,.16) 0 38px,transparent 39px)}
+.pinfo{flex:1.1;padding:24px 24px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.rate{background:#fff3d6;color:#222;font-weight:700;padding:3px 12px;border-radius:8px;display:inline-block}
+.pname{font-size:1.55rem;font-weight:700;margin-top:14px}
+.pprice{font-size:1.55rem;font-weight:800;margin-top:6px}
+.pprice s{font-size:1rem;font-weight:400;opacity:.85;margin-left:10px}
+.pspec{margin-top:8px;opacity:.95}
+.emi{background:linear-gradient(90deg,#fff3d6,#ffe6a8);color:#222;font-weight:700;padding:11px 18px;border-radius:10px;display:inline-block;align-self:flex-start;min-width:75%}
+.pimg{flex:1;background:#fbe9d4;clip-path:polygon(22% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:center}
+.pimg img{max-width:78%;max-height:88%;object-fit:contain;border-radius:14px}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);font-size:1.4rem;cursor:pointer;z-index:5}
+.arrow.l{left:-14px}.arrow.r{right:-14px}
+.dots{text-align:center;margin:14px 0 6px}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ccc;margin:0 4px}
+.dots i.on{width:24px;border-radius:5px;background:#666}
+
+/* rows */
+.sec{background:#fff;margin:22px 4%;padding:18px;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.1);overflow:hidden}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:-18px -18px 16px;padding:14px 18px;flex-wrap:wrap;gap:8px;color:#fff}
+.sec-head h2{font-size:1.25rem}
+.c0{background:linear-gradient(90deg,#2874f0,#6d28d9)}
+.c1{background:linear-gradient(90deg,#f97316,#db2777)}
+.c2{background:linear-gradient(90deg,#14b8a6,#2874f0)}
+.c3{background:linear-gradient(90deg,#a855f7,#ec4899)}
+.sec-head .btn{background:#fff;color:#2874f0;box-shadow:none}
+.plain .sec-head{background:none;color:#212121;margin:0 0 14px;padding:0}
+.mini{text-align:left;font-size:.75rem;margin-top:8px;border-top:1px dashed #ddd;padding-top:6px}
+.mini div{display:flex;justify-content:space-between;padding:1px 0}
+.mini div:first-child{color:#388e3c;font-weight:700}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;padding-bottom:8px}
+.row .card{min-width:0;max-width:none;padding:22px}
+.row .pic{height:230px}
+.row .card h3{font-size:1.2rem}
+.row .specs{font-size:.9rem}
+.row .price{font-size:1.5rem}
+.row .compare{font-size:.9rem}
+.row .mini{font-size:.9rem}
+@media(max-width:700px){
+  .row{grid-template-columns:repeat(2,1fr);gap:12px}
+  .row .card{padding:12px}
+  .row .pic{height:140px}
+  .row .card h3{font-size:1rem}
+  .row .price{font-size:1.15rem}
+}
+
+@media(max-width:700px){
+  .hero{aspect-ratio:2/1;border-radius:16px}
+  .pcard{min-width:290px;height:260px}
+  .pname,.pprice{font-size:1.25rem}
+  .arrow{display:none}
+  .ci{min-width:84px}.ci .ico{width:62px;height:62px}
+}
+</style>
+
+{% if searching %}
+  <div class="catbar">
+    <a href="{% url 'home' %}" class="ci"><div class="ico" style="display:flex;align-items:center;justify-content:center;font-size:2rem">🛍️</div>For You</a>
+    {% for c in cats %}
+    <a href="?cat={{ c.name }}" class="ci {% if cat == c.name %}on{% endif %}"><div class="ico"><img src="{% url 'cat_art' c.name %}" alt=""></div>{{ c.name }}</a>
+    {% endfor %}
+  </div>
+  <div class="sec plain">
+    <div class="sec-head">
+      <h2>{% if q %}Results for {{ q }}{% elif cat %}{{ cat }}{% else %}Products at {{ shop }}{% endif %}</h2>
+      <div>
+        <a class="chip {% if sort == 'low' %}on{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if cat %}cat={{ cat|urlencode }}&{% endif %}{% if shop %}shop={{ shop|urlencode }}&{% endif %}sort=low">Price: Low to High</a>
+        <a class="chip {% if sort == 'high' %}on{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if cat %}cat={{ cat|urlencode }}&{% endif %}{% if shop %}shop={{ shop|urlencode }}&{% endif %}sort=high">Price: High to Low</a>
+        <a class="chip {% if sort == 'rating' %}on{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if cat %}cat={{ cat|urlencode }}&{% endif %}{% if shop %}shop={{ shop|urlencode }}&{% endif %}sort=rating">Top Rated</a>
+      </div>
+    </div>
+    <div class="grid" style="padding:0">
+      {% for p in products %}{% include 'Gadget3/card.html' with p=p %}{% empty %}<p>No products found.</p>{% endfor %}
+    </div>
+  </div>
+      {% if page and page.paginator.num_pages > 1 %}
+    <div style="text-align:center;margin:20px 0 4px">
+      {% if page.has_previous %}<a class="chip" href="?{{ qs }}page={{ page.previous_page_number }}">‹ Prev</a>{% endif %}
+      <span class="chip on">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="chip" href="?{{ qs }}page={{ page.next_page_number }}">Next ›</a>{% endif %}
+    </div>
+    {% endif %}
+{% else %}
+  <div class="hero" id="hero">
+    {% for c in cats %}<a href="?cat={{ c.name }}" class="hs {% if forloop.first %}on{% endif %}"><img src="{% url 'banner_art' c.name %}" alt="{{ c.name }}"></a>{% endfor %}
+    <div class="hdots" id="hdots"></div>
+  </div>
+
+  <div class="catbar">
+    <a href="{% url 'home' %}" class="ci on"><div class="ico" style="display:flex;align-items:center;justify-content:center;font-size:2rem">🛍️</div>For You</a>
+    {% for c in cats %}
+    <a href="?cat={{ c.name }}" class="ci"><div class="ico"><img src="{% url 'cat_art' c.name %}" alt=""></div>{{ c.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="sh">
+    <h2>🏬 Shop by store</h2>
+    <div class="stg">
+      <a href="?shop=Poorvika" class="sti" style="background:linear-gradient(135deg,#f97316,#ea580c)"><b>Poorvika</b><span>Mobiles and more</span><em>View deals ›</em></a>
+      <a href="?shop=Croma" class="sti" style="background:linear-gradient(135deg,#14b8a6,#0f766e)"><b>Croma</b><span>Electronics</span><em>View deals ›</em></a>
+      <a href="?shop=Chennai Mobiles" class="sti" style="background:linear-gradient(135deg,#ec4899,#be185d)"><b>Chennai Mobiles</b><span>Great local deals</span><em>View deals ›</em></a>
+      <a href="?shop=iMobiles" class="sti" style="background:linear-gradient(135deg,#a855f7,#6d28d9)"><b>iMobiles</b><span>Latest phones</span><em>View deals ›</em></a>
+    </div>
+  </div>
+
+  <div class="fs">
+    <div>
+      <h2>⚡ Flash Sale</h2>
+      <p>Best prices across 4 stores. Ends tonight!</p>
+    </div>
+    <div class="cd">
+      <div><b id="h">00</b><small>HOURS</small></div>
+      <div><b id="m">00</b><small>MINS</small></div>
+      <div><b id="s">00</b><small>SECS</small></div>
+    </div>
+  </div>
+
+  <div class="promo-wrap">
+    <button class="arrow l" onclick="slide(-1)">‹</button>
+    <div class="promo" id="promo">
+      {% for p in featured %}
+      <a href="{% url 'detail' p.pk %}" class="pcard">
+        <div class="pinfo">
+          <div>
+            <span class="rate">{{ p.rating }} ★</span>
+            <div class="pname">{{ p.name }}</div>
+            <div class="pprice">Just ₹{{ p.lowest.price }}* <s>₹{{ p.mrp }}</s></div>
+            <div class="pspec">{{ p.specs }}</div>
+          </div>
+          <div class="emi">Pay Only ₹{% widthratio p.lowest.price 12 1 %}/m</div>
+        </div>
+        <div class="pimg"><img src="{{ p.picture }}" alt="{{ p.name }}"></div>
+      </a>
+      {% endfor %}
+    </div>
+    <button class="arrow r" onclick="slide(1)">›</button>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  {% for s in sections %}
+  <div class="sec">
+    <div class="sec-head c{{ forloop.counter0|divisibleby:2|yesno:'0,1' }}{% if forloop.counter0 > 1 %}{% if forloop.counter0|divisibleby:3 %} c3{% endif %}{% endif %}">
+      <h2>Best of {{ s.title }}</h2>
+      <a href="?cat={{ s.title }}" class="btn sm">VIEW ALL</a>
+    </div>
+    <div class="row">
+      {% for p in s.items %}{% include 'Gadget3/card.html' with p=p %}{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <script>
+  /* hero slider */
+  var hs = document.querySelectorAll('#hero .hs'), hd = document.getElementById('hdots'), hi = 0;
+  hs.forEach(function (_, k) {
+    var d = document.createElement('i');
+    d.onclick = function () { show(k); };
+    hd.appendChild(d);
+  });
+  function show(k) {
+    hs[hi].classList.remove('on'); hd.children[hi].classList.remove('on');
+    hi = k; hs[hi].classList.add('on'); hd.children[hi].classList.add('on');
+  }
+  if (hs.length) { hd.children[0].classList.add('on'); setInterval(function () { show((hi + 1) % hs.length); }, 3500); }
+
+  /* flash sale timer to midnight */
+  function tick() {
+    var n = new Date(), e = new Date(); e.setHours(24, 59, 59, 999);
+    var t = Math.max(0, Math.floor((e - n) / 1000));
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    document.getElementById('h').textContent = p(Math.floor(t / 3600));
+    document.getElementById('m').textContent = p(Math.floor(t % 3600 / 60));
+    document.getElementById('s').textContent = p(t % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* purple promo cards */
+  var pr = document.getElementById('promo');
+  var dots = document.getElementById('dots');
+  var cnt = pr.children.length;
+  for (var k = 0; k < cnt; k++) { dots.appendChild(document.createElement('i')); }
+  function cardW() { return pr.firstElementChild.offsetWidth + 22; }
+  function mark() {
+    var idx = Math.round(pr.scrollLeft / cardW());
+    Array.prototype.forEach.call(dots.children, function (d, x) { d.className = (x === idx) ? 'on' : ''; });
+  }
+  function slide(d) {
+    var atEnd = pr.scrollLeft + pr.clientWidth >= pr.scrollWidth - 5;
+    if (d > 0 && atEnd) { pr.scrollTo({ left: 0 }); }
+    else { pr.scrollBy({ left: d * cardW() }); }
+  }
+  pr.addEventListener('scroll', mark);
+  mark();
+  setInterval(function () { slide(1); }, 4000);
+  </script>
+{% endif %}
+{% endblock %}

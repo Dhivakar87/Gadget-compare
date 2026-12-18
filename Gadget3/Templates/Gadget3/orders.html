@@ -1,0 +1,81 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<style>
+.ord{border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:16px;background:#fff}
+.ohead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.tl{display:flex;margin:22px 0 8px}
+.st{flex:1;text-align:center;position:relative;font-size:.8rem;color:#999;font-weight:600}
+.st .d{width:26px;height:26px;border-radius:50%;background:#ddd;color:#fff;margin:0 auto 6px;line-height:26px;position:relative;z-index:2}
+.st:not(:last-child)::after{content:'';position:absolute;top:12px;left:50%;width:100%;height:3px;background:#ddd;z-index:1}
+.st.on{color:#388e3c}
+.st.on .d{background:#388e3c}
+.st.lk::after{background:#388e3c!important}
+.cx{background:#ffebee;color:#c62828;padding:10px 12px;border-radius:6px;font-weight:600;margin:12px 0}
+.dt{font-size:.9rem;color:#555;margin-top:8px}
+details.cn{display:inline-block;vertical-align:top}
+details.cn summary{list-style:none;cursor:pointer}
+details.cn form{position:absolute;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:5;min-width:240px;margin-top:6px}
+</style>
+
+<div class="box" style="max-width:900px">
+  <a href="{% url 'home' %}" class="link">← Back to shopping</a>
+  <h2 style="margin:10px 0 16px">📦 My Orders</h2>
+
+  {% for o in orders %}
+  <div class="ord">
+    <div class="ohead">
+      <div><b>ORD{{ o.id }}</b> · Ordered on {{ o.created_at|date:"d M Y, h:i A" }}</div>
+      <div>
+        <span class="badge" style="background:#1565c0">{{ o.get_payment_method_display }}</span>
+        <span class="badge" style="background:{% if o.payment_status == 'PAID' %}#388e3c{% elif o.payment_status == 'FAILED' %}#c62828{% else %}#f57c00{% endif %}">Payment: {{ o.get_payment_status_display }}</span>
+    </div>
+
+    {% if o.order_status == 'CANCELLED' %}
+      <div class="cx">❌ Cancelled{% if o.cancelled_at %} on {{ o.cancelled_at|date:"d M Y, h:i A" }}{% endif %}{% if o.cancel_reason %} · Reason: {{ o.cancel_reason }}{% endif %}
+        {% if o.payment_status == 'PAID' %}<br>Refund will be processed to your payment method.{% endif %}</div>
+    {% else %}
+      <div class="tl">
+        <div class="st on {% if o.order_status == 'SHIPPED' or o.order_status == 'DELIVERED' %}lk{% endif %}"><div class="d">✓</div>Placed</div>
+        <div class="st {% if o.order_status == 'SHIPPED' or o.order_status == 'DELIVERED' %}on{% endif %} {% if o.order_status == 'DELIVERED' %}lk{% endif %}"><div class="d">✓</div>Shipped</div>
+        <div class="st {% if o.order_status == 'DELIVERED' %}on{% endif %}"><div class="d">✓</div>Delivered</div>
+      </div>
+      {% if o.order_status != 'DELIVERED' %}
+        <p class="dt">🚚 Expected delivery by <b>{{ o.expected_delivery|date:"D, d M Y" }}</b></p>
+      {% else %}
+        <p class="dt">✅ Delivered</p>
+      {% endif %}
+    {% endif %}
+
+    <p class="dt">📍 {{ o.address }}</p>
+    <pre class="summary">{{ o.items_summary }}</pre>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <b>Total: ₹{{ o.total }}</b>
+      <div>
+        {% if o.payment_status != 'PAID' and o.payment_method != 'COD' and o.order_status != 'CANCELLED' %}
+          <a href="{% url 'upi_page' o.id %}" class="btn sm">PAY NOW</a>
+        {% endif %}
+        {% if o.order_status == 'PLACED' %}
+        <details class="cn">
+          <summary class="btn red sm">CANCEL ORDER</summary>
+          <form method="post" action="{% url 'cancel_order' o.id %}">
+            {% csrf_token %}
+            <select name="reason" required>
+              <option value="">Reason for cancelling</option>
+              <option>Ordered by mistake</option>
+              <option>Found a better price</option>
+              <option>Delivery takes too long</option>
+              <option>Want to change address or variant</option>
+              <option>Other</option>
+            </select>
+            <button type="submit" class="btn red sm" style="width:100%">CONFIRM CANCEL</button>
+          </form>
+        </details>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>You have not placed any orders yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<style>
+.sp-table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.95rem}
+.sp-table td{padding:9px 12px;border-bottom:1px solid #eee}
+.sp-table td:first-child{width:38%;color:#666;font-weight:600;background:#fafafa}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.opt button{padding:8px 16px;border:2px solid #ddd;border-radius:20px;background:#fff;cursor:pointer;font-weight:600}
+.opt button.on{border-color:#2874f0;color:#2874f0;background:#e8f0fe}
+.sw{display:flex;align-items:center;gap:8px}
+.sw i{width:16px;height:16px;border-radius:50%;border:1px solid #bbb;display:inline-block}
+.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.thumbs img{width:62px;height:62px;object-fit:contain;border:2px solid #eee;border-radius:8px;cursor:pointer;background:#fff}
+.thumbs img.on{border-color:#2874f0}
+.bigprice{font-size:1.7rem;font-weight:800;margin:6px 0}
+.bigprice s{font-size:1rem;font-weight:400;color:#888;margin-left:8px}
+.bigprice em{font-size:1rem;font-style:normal;color:#388e3c;margin-left:8px}
+.offs{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.offs span{font-size:.8rem;color:#2e7d32;font-weight:600}
+.shop.out{opacity:.55;background:#f3f3f3}
+.shop.out .tag2{color:#c62828;font-size:.85rem;font-weight:600}
+.more{margin:22px 4% 0}
+.more h2{font-size:1.25rem;margin-bottom:12px}
+.more .grid{padding:0}
+</style>
+
+<div class="box detail">
+  <div class="left">
+    <div class="pic big">
+      <img id="mainimg" src="{{ product.picture }}" alt="{{ product.name }}">
+    </div>
+    <div class="thumbs" id="thumbs">
+      {% for g in gallery %}<img src="{{ g }}" data-u="{{ g }}" class="{% if forloop.first %}on{% endif %}" alt="">{% endfor %}
+    </div>
+  </div>
+  <div class="right">
+    <a href="{% url 'home' %}" class="link">← Back to products</a>
+    <h2 style="margin-top:10px">{{ product.name }}</h2>
+    <p class="specs">{{ product.brand }} | {{ product.category }}</p>
+    <span class="badge">{{ product.rating }} ★</span>
+    <p style="margin:10px 0">🚚 Delivery by <b>{{ eta }}</b>{% if request.session.loc %} to <b>{{ request.session.loc }}</b>{% endif %} · Free delivery</p>
+
+    <div class="bigprice" id="bigprice"></div>
+
+    {% if colors %}
+    <h3 style="margin:14px 0 4px">Colour: <span id="colname">{{ colors.0 }}</span></h3>
+    <div class="opt" id="colors">
+      {% for c in colors %}<button type="button" class="sw {% if forloop.first %}on{% endif %}" data-c="{{ c }}"><i></i>{{ c }}</button>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if storages %}
+    <h3 style="margin:14px 0 4px">Storage</h3>
+    <div class="opt" id="stores">
+      {% for s in storages %}<button type="button" class="{% if forloop.first %}on{% endif %}" data-s="{{ s }}">{{ s }}</button>{% endfor %}
+    </div>
+    {% endif %}
+
+    <h3 style="margin:18px 0 10px">Compare prices in stores <small id="plabel" style="font-weight:400;color:#777"></small></h3>
+    <div id="plist"></div>
+
+    <h3 style="margin:18px 0 6px">Specifications</h3>
+    <table class="sp-table">
+      <tr><td>Brand</td><td>{{ product.brand }}</td></tr>
+      <tr><td>Category</td><td>{{ product.category }}</td></tr>
+      {% if product.ram %}<tr><td>RAM</td><td>{{ product.ram }}</td></tr>{% endif %}
+      {% if product.storages %}<tr><td>Storage</td><td>{{ product.storages }}</td></tr>{% endif %}
+      {% if product.display %}<tr><td>Display</td><td>{{ product.display }}</td></tr>{% endif %}
+      {% if product.colors %}<tr><td>Colours</td><td>{{ product.colors }}</td></tr>{% endif %}
+      {% for s in product.spec_list %}<tr><td>Feature {{ forloop.counter }}</td><td>{{ s }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+
+{% if similar %}
+<div class="more">
+  <h2>Similar {{ product.category }}</h2>
+  <div class="grid">
+    {% for p in similar %}{% include 'Gadget3/card.html' with p=p %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if same_brand %}
+<div class="more">
+  <h2>More from {{ product.brand }}</h2>
+  <div class="grid">
+    {% for p in same_brand %}{% include 'Gadget3/card.html' with p=p %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{{ matrix|json_script:"matrix" }}
+<script>
+var M = JSON.parse(document.getElementById('matrix').textContent);
+var cb = document.querySelectorAll('#colors button'), sb = document.querySelectorAll('#stores button');
+var thumbs = document.querySelectorAll('#thumbs img'), main = document.getElementById('mainimg');
+var color = cb.length ? cb[0].dataset.c : '';
+var storage = sb.length ? sb[0].dataset.s : 'Standard';
+var mainIdx = 0;
+
+cb.forEach(function (b) { b.querySelector('i').style.background = b.dataset.c.toLowerCase().replace(/\s+/g, ''); });
+
+function withColor(u) {
+  return (u.indexOf('/art/') > -1 && color) ? u.split('?')[0] + '?c=' + encodeURIComponent(color) : u;
+}
+function setImages() {
+  thumbs.forEach(function (t, i) { t.src = withColor(t.dataset.u); t.classList.toggle('on', i === mainIdx); });
+  if (thumbs.length) main.src = withColor(thumbs[mainIdx].dataset.u);
+}
+thumbs.forEach(function (t, i) { t.onclick = function () { mainIdx = i; setImages(); }; });
+
+function money(n) { return '₹' + n.toLocaleString('en-IN'); }
+function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+
+function render() {
+  var d = (M[color] || {})[storage], box = document.getElementById('plist'), bp = document.getElementById('bigprice');
+  box.innerHTML = ''; bp.innerHTML = '';
+  document.getElementById('plabel').textContent = '(' + [color, storage !== 'Standard' ? storage : ''].filter(Boolean).join(' · ') + ')';
+  if (!d || !d.rows.length) { box.appendChild(el('p', '', 'Not available right now.')); return; }
+  var best = d.rows[0].price, mrp = Math.round(best * 1.18 / 100) * 100;
+  bp.appendChild(document.createTextNode(money(best)));
+  bp.appendChild(el('s', '', money(mrp)));
+  bp.appendChild(el('em', '', Math.round((mrp - best) * 100 / mrp) + '% off'));
+  d.rows.forEach(function (r, i) {
+    var row = el('div', 'shop' + (i === 0 ? ' best' : ''));
+    var left = el('div');
+    left.appendChild(el('b', '', r.shop));
+    if (i === 0) left.appendChild(el('span', 'tag', 'BEST PRICE'));
+    if (r.extra > 0) left.appendChild(el('div', 'extra', money(r.extra) + ' more than the best price'));
+    var offs = el('div', 'offs');
+    r.offers.forEach(function (o) { offs.appendChild(el('span', '', '🏷 ' + o)); });
+    left.appendChild(offs);
+    row.appendChild(left);
+    row.appendChild(el('div', '', money(r.price))).style.cssText = 'font-size:1.2rem;font-weight:700';
+    var a = el('a', 'btn sm buy', 'BUY NOW');
+    var q = [];
+    if (color) q.push('color=' + encodeURIComponent(color));
+    if (storage) q.push('storage=' + encodeURIComponent(storage));
+    a.href = r.url + (q.length ? '?' + q.join('&') : '');
+    row.appendChild(a);
+    box.appendChild(row);
+  });
+  d.out.forEach(function (sh) {
+    var row = el('div', 'shop out');
+    row.appendChild(el('b', '', sh));
+    row.appendChild(el('span', 'tag2', color ? color + ' not available here' : 'Out of stock'));
+    box.appendChild(row);
+  });
+}
+function pick(list, key, setter) {
+  list.forEach(function (b) {
+    b.onclick = function () {
+      list.forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); setter(b.dataset[key]); setImages(); render();
+    };
+  });
+}
+pick(cb, 'c', function (v) { color = v; var n = document.getElementById('colname'); if (n) n.textContent = v; });
+pick(sb, 's', function (v) { storage = v; });
+setImages(); render();
+</script>
+{% endblock %}

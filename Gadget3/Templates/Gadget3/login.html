@@ -1,0 +1,134 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<style>
+.lg{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 70px;position:relative;overflow:hidden;background:#0f172a}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;animation:drift 14s ease-in-out infinite;pointer-events:none}
+.b1{width:420px;height:420px;background:#2874f0;left:-100px;top:-80px}
+.b2{width:380px;height:380px;background:#a855f7;right:-80px;top:10%;animation-delay:2s}
+.b3{width:360px;height:360px;background:#f97316;left:30%;bottom:-140px;animation-delay:4s}
+.b4{width:300px;height:300px;background:#ec4899;right:10%;bottom:-60px;animation-delay:6s}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.12)}}
+.fl{position:absolute;font-size:2.8rem;opacity:.35;animation:float 7s ease-in-out infinite;pointer-events:none}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-28px) rotate(10deg)}}
+
+.lcard{position:relative;z-index:2;display:flex;width:100%;max-width:980px;min-height:560px;border-radius:26px;overflow:hidden;
+  background:rgba(255,255,255,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.3);box-shadow:0 25px 70px rgba(0,0,0,.5)}
+.lside{flex:1.15;padding:36px 32px;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.lside h2{font-size:2.1rem;line-height:1.2;font-weight:800}
+.lside h2 span{background:linear-gradient(90deg,#ffe500,#fb923c,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lside .sub{opacity:.92;margin-top:10px;line-height:1.6}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.sc{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:30px;color:#fff;font-weight:700;font-size:.9rem;box-shadow:0 6px 14px rgba(0,0,0,.3);transition:.25s;cursor:default}
+.sc:hover{transform:translateY(-4px) scale(1.06)}
+.sc b{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.s1{background:linear-gradient(135deg,#f97316,#ea580c)}
+.s2{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+.s3{background:linear-gradient(135deg,#ec4899,#be185d)}
+.s4{background:linear-gradient(135deg,#a855f7,#6d28d9)}
+
+.race{background:rgba(15,23,42,.45);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px;margin-top:14px}
+.rt{font-weight:700;margin-bottom:10px;font-size:.95rem}
+.rt small{opacity:.7;font-weight:400}
+.rr{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:.82rem}
+.rr b{width:108px;font-weight:600}
+.bar{flex:1;height:12px;background:rgba(255,255,255,.15);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:8px;animation:grow 1.6s ease-out forwards}
+@keyframes grow{to{width:var(--w)}}
+.rr em{font-style:normal;width:72px;text-align:right;font-weight:700}
+.rr.win em{color:#4ade80}
+.rr.win .bar i{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.rr .bar i{background:linear-gradient(90deg,#60a5fa,#a78bfa)}
+
+.lform{flex:1;background:#fff;padding:40px 34px;display:flex;flex-direction:column;justify-content:center}
+.logo{display:inline-block;background:#ffe500;color:#2874f0;font-weight:800;font-style:italic;font-size:1.3rem;padding:12px 26px;border-radius:16px;align-self:flex-start;margin-bottom:18px;box-shadow:0 6px 14px rgba(255,229,0,.5)}
+.lform h3{font-size:1.6rem;margin-bottom:4px}
+.lform .sb{color:#777;margin-bottom:20px}
+.fld{position:relative;margin-bottom:14px}
+.fld .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1.1rem}
+.fld input{width:100%;padding:15px 46px 15px 44px;border:2px solid #e5e7eb;border-radius:12px;font-size:1rem;margin:0;transition:.2s;background:#f9fafb}
+.fld input:focus{outline:none;border-color:#2874f0;background:#fff;box-shadow:0 0 0 4px #dbeafe}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.2rem;cursor:pointer}
+.lbtn{position:relative;overflow:hidden;width:100%;padding:16px;border:none;border-radius:12px;cursor:pointer;font-size:1.05rem;font-weight:800;color:#fff;letter-spacing:.5px;
+  background:linear-gradient(90deg,#fb641b,#f59e0b);box-shadow:0 8px 18px rgba(251,100,27,.45);transition:.2s}
+.lbtn:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(251,100,27,.55)}
+.lbtn::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3s infinite}
+@keyframes shine{0%{left:-80%}60%,100%{left:140%}}
+.lerr{background:#ffebee;color:#c62828;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-weight:600;font-size:.9rem}
+.lmsg{background:#e8f5e9;color:#2e7d32;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-weight:600;font-size:.9rem}
+.lnew{margin-top:18px;text-align:center}
+.trust{display:flex;justify-content:center;gap:14px;margin-top:16px;font-size:.8rem;color:#777;flex-wrap:wrap}
+
+.tick{position:absolute;left:0;right:0;bottom:0;z-index:3;background:rgba(0,0,0,.55);color:#fff;overflow:hidden;white-space:nowrap;padding:12px 0;font-weight:600}
+.tick div{display:inline-block;padding-left:100%;animation:marq 26s linear infinite}
+@keyframes marq{to{transform:translateX(-100%)}}
+
+@media(max-width:800px){
+  .lcard{flex-direction:column-reverse;min-height:0}
+  .lside{padding:22px 18px}
+  .lside h2{font-size:1.55rem}
+  .lform{padding:26px 20px}
+  .rr b{width:90px}
+}
+</style>
+
+<div class="lg">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <span class="fl" style="left:5%;top:14%">📱</span>
+  <span class="fl" style="left:12%;top:72%;animation-delay:1s">💻</span>
+  <span class="fl" style="left:46%;top:4%;animation-delay:2s">🎧</span>
+  <span class="fl" style="right:6%;top:18%;animation-delay:.5s">⌚</span>
+  <span class="fl" style="right:10%;top:72%;animation-delay:1.5s">📺</span>
+  <span class="fl" style="left:44%;bottom:10%;animation-delay:2.5s">🔋</span>
+
+  <div class="lcard">
+    <div class="lside">
+      <div>
+        <h2>One app.<br>Four stores.<br><span>Best price.</span></h2>
+        <p class="sub">Compare gadget prices across your favourite stores and buy from the cheapest one.</p>
+        <div class="chips">
+          <div class="sc s1"><b>P</b>Poorvika</div>
+          <div class="sc s2"><b>C</b>Croma</div>
+          <div class="sc s3"><b>CM</b>Chennai Mobiles</div>
+          <div class="sc s4"><b>i</b>iMobiles</div>
+        </div>
+      </div>
+      <div class="race">
+        <div class="rt">📊 Price race <small>(example only)</small></div>
+        <div class="rr win"><b>🏆 Poorvika</b><div class="bar"><i style="--w:62%"></i></div><em>₹68,500</em></div>
+        <div class="rr"><b>Croma</b><div class="bar"><i style="--w:76%"></i></div><em>₹69,490</em></div>
+        <div class="rr"><b>Chennai Mobiles</b><div class="bar"><i style="--w:90%"></i></div><em>₹69,900</em></div>
+        <div class="rr"><b>iMobiles</b><div class="bar"><i style="--w:100%"></i></div><em>₹70,200</em></div>
+      </div>
+    </div>
+
+    <form method="post" class="lform" id="lf">
+      {% csrf_token %}
+      <div class="logo">⚡ Gadget Compare</div>
+      <h3>Welcome back! 👋</h3>
+      <p class="sb">Login to compare prices and buy</p>
+
+      {% for m in messages %}<div class="lmsg">{{ m }}</div>{% endfor %}
+      {% if form.errors %}<div class="lerr">Wrong username or password</div>{% endif %}
+
+      <div class="fld"><span class="ic">👤</span><input type="text" name="username" placeholder="Username or Gmail" required></div>
+      <div class="fld"><span class="ic">🔒</span><input type="password" name="password" id="pw" placeholder="Password" required>
+        <button type="button" class="eye" onclick="var p=document.getElementById('pw');p.type=p.type==='password'?'text':'password'">👁</button></div>
+      <button type="submit" class="lbtn" id="lb">LOGIN</button>
+      <p class="lnew">New user? <a href="{% url 'register' %}" class="link">Create an account</a></p>
+      <div class="trust"><span>🔒 Secure login</span><span>🚚 Free delivery</span><span>📱 UPI payments</span></div>
+    </form>
+  </div>
+
+  <div class="tick"><div>🔥 Best price in 4 stores &nbsp;•&nbsp; 📱 Compare every variant &nbsp;•&nbsp; 🚚 Free delivery &nbsp;•&nbsp; 💳 Pay with GPay, PhonePe and Paytm &nbsp;•&nbsp; ⭐ Top rated gadgets &nbsp;•&nbsp; 📦 Track your orders &nbsp;•&nbsp; 🔥 Best price in 4 stores &nbsp;•&nbsp; 📱 Compare every variant</div></div>
+</div>
+
+<script>
+document.getElementById('lf').addEventListener('submit', function () {
+  var b = document.getElementById('lb');
+  b.textContent = 'Logging in...';
+  b.style.opacity = '.85';
+});
+</script>
+{% endblock %}

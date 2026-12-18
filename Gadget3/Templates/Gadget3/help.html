@@ -1,0 +1,23 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<div class="box">
+  <h2 style="margin-bottom:14px">❓ Help Center</h2>
+
+  <details class="faq"><summary>How does price comparison work?</summary>
+    <p>We show the price of the same product in Poorvika, Croma, Chennai Mobiles and iMobiles. The cheapest store is marked BEST PRICE.</p></details>
+  <details class="faq"><summary>How do I pay with GPay or PhonePe?</summary>
+    <p>Choose UPI at checkout, then tap your UPI app. The app opens on your phone with the amount filled in.</p></details>
+  <details class="faq"><summary>Where can I see my orders?</summary>
+    <p>Open the menu and tap My Orders to see status and payment.</p></details>
+  <details class="faq"><summary>Can I cancel an order?</summary>
+    <p>Send us a message below with your order number.</p></details>
+
+  <h3 style="margin:20px 0 10px">Contact us</h3>
+  <form method="post">
+    {% csrf_token %}
+    <input type="text" name="subject" placeholder="Subject" required>
+    <textarea name="message" rows="4" placeholder="How can we help?" required></textarea>
+    <button type="submit" class="btn" style="width:100%">SEND MESSAGE</button>
+  </form>
+</div>
+{% endblock %}

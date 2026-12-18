@@ -1,0 +1,13 @@
+<a href="{% url 'detail' p.pk %}" class="card">
+  <img class="bl" src="{{ p.brand_logo }}" alt="{{ p.brand }}">
+  {% if p.discount %}<span class="off">{{ p.discount }}% off</span>{% endif %}
+  <div class="pic"><img src="{{ p.picture }}" alt="{{ p.name }}"></div>
+  <h3>{{ p.name }}</h3>
+  <p class="specs">{{ p.specs }}</p>
+  <span class="badge">{{ p.rating }} ★</span>
+  <p class="price">₹{{ p.lowest.price }} <s style="font-size:.8rem;color:#888;font-weight:400">₹{{ p.mrp }}</s></p>
+  <p class="compare">Best price at {{ p.lowest.shop }} · Free delivery</p>
+  <div class="mini">
+    {% for sp in p.prices.all %}<div><span>{{ sp.shop }}</span><span>₹{{ sp.price }}</span></div>{% endfor %}
+  </div>
+</a>

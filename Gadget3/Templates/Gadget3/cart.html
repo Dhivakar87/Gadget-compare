@@ -1,0 +1,38 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<div class="box">
+  <a href="{% url 'home' %}" class="link">← Continue shopping</a>
+  <h2 style="margin:10px 0 16px">🛒 My Cart</h2>
+
+  {% for i in items %}
+  <div class="shop">
+    <div>
+      <b>{{ i.shop_price.product.emoji }} {{ i.shop_price.product.name }}</b>
+      <div class="specs">Sold by {{ i.shop_price.shop }}{% if i.variant %} · {{ i.variant }}{% endif %}</div>
+    </div>
+    <div style="font-weight:700">₹{{ i.price }}</div>
+    <a href="{% url 'remove_from_cart' i.pk %}" class="btn red sm">Remove</a>
+  </div>
+  {% empty %}
+  <p>Your cart is empty.</p>
+  {% endfor %}
+
+  {% if items %}
+  <p class="total">Total: ₹{{ total }}</p>
+  <p style="margin-bottom:10px">🚚 Estimated delivery by <b>{{ eta }}</b></p>
+  <h3 style="margin-bottom:10px">Delivery details</h3>
+  <form method="post" action="{% url 'checkout' %}">
+    {% csrf_token %}
+    <input type="text" name="full_name" placeholder="Full name" required>
+    <textarea name="address" placeholder="Delivery address" rows="3" required>{{ request.session.loc }}</textarea>
+    <input type="text" name="phone" placeholder="Phone number" required>
+    <select name="payment_method">
+      <option value="COD">Cash on Delivery</option>
+      <option value="UPI">UPI</option>
+      <option value="CARD">Credit / Debit Card</option>
+    </select>
+    <button type="submit" class="btn" style="width:100%">PLACE ORDER</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'Gadget3/base.html' %}
+{% block content %}
+<div class="login-page">
+  <form method="post" class="login-box">
+    {% csrf_token %}
+    <h1>Create Account</h1>
+    <p class="sub">Join Gadget Compare</p>
+    {% for field in form %}
+      {% if field.errors %}<ul>{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" placeholder="{{ field.label }}" required>
+    {% endfor %}
+    <button type="submit" class="btn">Register</button>
+    <p style="margin-top:14px"><a href="{% url 'login' %}" class="link">Back to login</a></p>
+  </form>
+</div>
+{% endblock %}
