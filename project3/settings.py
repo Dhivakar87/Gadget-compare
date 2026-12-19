@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-3r-)d#3uy)xq17_&#wf%2z1nv@ld!+cms*x$dnyfad3n3ksmsg'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1',]
 
@@ -57,7 +57,7 @@ ROOT_URLCONF = 'project3.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [BASE_DIR / 'Gadget3' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
