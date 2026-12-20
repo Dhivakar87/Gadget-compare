@@ -133,6 +133,11 @@
       .sbar2 b { white-space:nowrap; font-size:.95rem; }
       .tab { padding:12px 20px; }
     }
+    @media (max-width: 768px) {
+      img { max-width: 100%; height: auto; }
+      table { display: block; overflow-x: auto; }
+    }
+    
     @media (max-width:700px) {
       .bnav { display:flex; position:fixed; bottom:0; left:0; right:0; background:#fff; box-shadow:0 -2px 10px rgba(0,0,0,.18); z-index:40; }
       .bnav a { flex:1; text-align:center; padding:8px 0; font-size:.75rem; font-weight:600; }
