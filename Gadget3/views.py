@@ -16,6 +16,9 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import HttpResponse
+from django.db import connection
+from django.contrib.auth.models import User
 
 
 ICONS = {'Mobiles': '📱', 'Laptops': '💻', 'Earphones': '🎧', 'Smartwatches': '⌚',
@@ -320,3 +323,9 @@ def set_location(request):
     if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
         return redirect(nxt)
     return redirect('home')
+
+def dbcheck(request):
+    try:
+        return HttpResponse(f"DB: {connection.vendor} | users: {User.objects.count()}")
+    except Exception as e:
+        return HttpResponse(f"DB ERROR: {type(e).__name__}: {e}", status=500)
