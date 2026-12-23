@@ -12,7 +12,7 @@ class Product(models.Model):
     rating = models.FloatField(default=4.0)
     emoji = models.CharField(max_length=5, default='📦')
     image = models.ImageField(upload_to='products/', blank=True, null=True)
-    image_url = models.URLField(max_length=500, blank=True)
+    image_url = models.URLField(max_length=2000, blank=True)
     colors = models.CharField(max_length=120, blank=True, help_text='Comma separated, e.g. Black,Blue,Pink')
     storages = models.CharField(max_length=120, blank=True, help_text='Comma separated, e.g. 128GB,256GB')
     ram = models.CharField(max_length=40, blank=True, help_text='e.g. 8GB,12GB')
@@ -84,7 +84,7 @@ class VariantPrice(models.Model):
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, related_name='images', on_delete=models.CASCADE)
     image = models.ImageField(upload_to='products/', blank=True, null=True)
-    url = models.URLField(max_length=500, blank=True)
+    url = models.URLField(max_length=2000, blank=True)
 
     def src(self):
         return self.image.url if self.image else self.url
